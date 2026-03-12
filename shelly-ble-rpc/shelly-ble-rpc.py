@@ -13,7 +13,8 @@ import argparse
 from typing import Any, Dict, Optional, Tuple, List
 from dataclasses import dataclass
 
-from bleak import BleakClient, BleakError, BleakScanner
+from bleak import BleakClient, BleakScanner
+from bleak.exc import BleakError
 from bleak.backends.device import BLEDevice
 from bleak.backends.scanner import AdvertisementData
 from colorama import Fore, Style, init as colorama_init
@@ -391,7 +392,6 @@ class ShellyDevice:
     async def retrieve_shelly_service(self, client: BleakClient) -> None:
         """Retrieves the Shelly GATT service from the BLE client."""
         try:
-            await client.get_services()
             services = client.services
             self.shelly_service = services.get_service(SHELLY_GATT_SERVICE_UUID)
             if self.shelly_service is None:
@@ -1048,16 +1048,6 @@ async def list_available_methods(device: ShellyDevice) -> None:
         print_with_jq({"methods": methods})
     except Exception as e:
         print_error(f"Failed to list available methods: {e}")
-
-
-# ============================
-# Utility Exception Classes
-# ============================
-
-
-class RescanWithNewFiltersException(Exception):
-    """Custom exception to handle rescan with new filters."""
-    pass
 
 
 # ============================
